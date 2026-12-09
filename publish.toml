@@ -1,0 +1,13 @@
+# Paths are relative to the notes checkout. Order determines the homepage order.
+[[post]]
+source = "Machine_Learning/pca.md"
+anchors = { trace-of-covariance-matrix = "covariance-matrix" }
+description = "From orthogonal projection to covariance eigenvectors, reconstruction error, and the connection to SVD."
+
+[[post]]
+source = "Machine_Learning/dp-mdp-1.md"
+description = "State values, Bellman equations, and the derivation of policy iteration and value iteration."
+
+[[post]]
+source = "Software_Engineering/adv-cxx.md"
+description = "Worked C++ examples covering templates, operator overloading, move semantics, and smart pointers."

@@ -1,0 +1,14 @@
+---
+title: "Technical notes"
+subtitle: "Ke Zhang’s notebook on machine learning, mathematics, and software engineering."
+toc: false
+page-layout: article
+listing:
+  contents: "posts/**/*.qmd"
+  sort: "publication-order asc"
+  type: default
+  fields: [title, description, categories, date]
+  date-format: YYYY
+  sort-ui: false
+  filter-ui: false
+---

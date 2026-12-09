@@ -1,0 +1,41 @@
+project:
+  type: website
+  resources:
+    - "posts/**/figs/**"
+
+website:
+  title: "Ke Zhang"
+  site-url: https://algorithmikee.github.io
+  navbar:
+    background: light
+    right:
+      - text: Notes
+        href: index.qmd
+  search: false
+
+from: markdown-blank_before_blockquote
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    html-math-method: mathjax
+    include-in-header:
+      text: |
+        <script>
+        // The MDP note uses \exist for the existential quantifier.
+        window.MathJax = {tex: {macros: {exist: "\\exists"}}};
+        </script>
+    syntax-highlighting: github
+    toc: true
+    toc-depth: 2
+    toc-title: "On this page"
+    date-format: YYYY
+    code-copy: true
+    anchor-sections: true
+    grid:
+      body-width: 760px
+      sidebar-width: 180px
+      margin-width: 220px
+
+execute:
+  enabled: false
