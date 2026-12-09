@@ -19,7 +19,7 @@ body {
 .navbar-title { font-family: Georgia, serif; font-weight: bold; color: var(--ink); }
 .navbar .nav-link { color: var(--accent); }
 h1, h2, h3, .listing-title { font-family: Georgia, "Times New Roman", serif; color: var(--ink); }
-h1.title { font-size: clamp(2.5rem, 5vw, 4.1rem); line-height: 1.08; letter-spacing: -.045em; }
+h1.title { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.08; letter-spacing: -.045em; }
 #title-block-header { padding-top: clamp(1.6rem, 5vw, 4rem); margin-bottom: 2rem; }
 #title-block-header .subtitle { color: var(--muted); line-height: 1.5; font-size: 1.14rem; max-width: 36rem; }
 main h2 { margin-top: 2.8rem; border-color: var(--rule); }

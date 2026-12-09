@@ -9,5 +9,29 @@ source = "Machine_Learning/dp-mdp-1.md"
 description = "State values, Bellman equations, and the derivation of policy iteration and value iteration."
 
 [[post]]
-source = "Software_Engineering/adv-cxx.md"
-description = "Worked C++ examples covering templates, operator overloading, move semantics, and smart pointers."
+source = "Machine_Learning/bayes-decision-theory.md"
+description = "Expected-loss decision-making, Bayes risk minimization, optimal prediction under common losses, and binary classification thresholds."
+
+[[post]]
+source = "Machine_Learning/kl-divergence.md"
+description = "Forward and reverse KL divergence, including their links to maximum likelihood, mode seeking, support seeking, and the ELBO."
+
+[[post]]
+source = "Signal_Processing/fourier-series.md"
+description = "Complex and trigonometric Fourier series, coefficient properties, orthogonal projection, and frequency and phase shifting."
+
+[[post]]
+source = "Math/continuity-eq.md"
+description = "Continuity equation from Eulerian and Lagrangian perspectives, linked through conservation of mass."
+
+[[post]]
+source = "Finance/portfolio-theory.md"
+description = "Asset risk and return, portfolio diversification, the efficient frontier, and constrained mean-variance optimization."
+
+[[post]]
+source = "Finance/dollar-cost-avg.md"
+description = "Equal-dollar investments, harmonic-mean, HM-AM inequality."
+
+[[post]]
+source = "Machine_Learning/gaussian-bayes-classifier.md"
+description = "Gaussian generative classification, discriminant functions, decision boundaries, LDA, naive Bayes, and maximum-likelihood estimation."
