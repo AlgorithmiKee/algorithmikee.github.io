@@ -8,7 +8,22 @@ Edit `publish.toml`. Each `[[post]]` entry contains a source path relative to th
 
 ## Build and preview
 
-Install [Quarto](https://quarto.org/docs/get-started/) and Python 3.11 or later. Run the following in PowerShell from this repository.
+Install [Quarto](https://quarto.org/docs/get-started/) and Python 3.11 or later.
+
+### GitHub Codespaces
+
+Rebuild or create a Codespace for this repository. Its setup installs Quarto 1.11.9, checks out `AlgorithmiKee/notes` as `/workspaces/notes`, and performs an initial build. To rebuild and preview later, run these Bash commands from this repository:
+
+```bash
+python3 build.py --notes /workspaces/notes
+python3 -m http.server 8427 --bind 0.0.0.0 --directory docs
+```
+
+VS Code forwards port 8427; open the forwarded address from the **Ports** view. If the preview server is already running, run only the build command and refresh the browser.
+
+### Windows PowerShell
+
+Run the following from this repository in PowerShell:
 
 ```powershell
 python build.py --notes "$env:USERPROFILE/Desktop/notes"

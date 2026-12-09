@@ -40,7 +40,23 @@ main mjx-container[display=true] { min-width: max-content; }
 div.sourceCode { background: #f0f3ed; border: 1px solid var(--rule); border-radius: 4px; }
 pre.sourceCode { padding: 1rem; }
 blockquote { border-color: #9ab6a7; color: var(--ink); }
-#TOC { font-size: .86rem; }
+#TOC {
+  font-size: .86rem;
+  line-height: 1.75; /* Space within each TOC item */
+}
+#TOC li {
+  margin-bottom: 0;
+}
+#TOC .nav-link {
+  padding-bottom: .75rem; /* Preserve item spacing without gaps in the border rail */
+}
+#TOC .nav-link:hover {
+  color: var(--ink) !important;
+  text-decoration: underline !important;
+}
+#TOC .nav-link.active:hover {
+  color: #2761e3 !important;
+}
 main table { display: block; max-width: 100%; overflow-x: auto; }
 .quarto-listing-default div.quarto-post {
   display: grid;

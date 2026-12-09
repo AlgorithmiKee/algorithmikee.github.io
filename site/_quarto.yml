@@ -27,7 +27,7 @@ format:
         </script>
     syntax-highlighting: github
     toc: true
-    toc-depth: 2
+    toc-depth: 3
     toc-title: "On this page"
     date-format: YYYY
     code-copy: true
@@ -35,7 +35,7 @@ format:
     grid:
       body-width: 760px
       sidebar-width: 180px
-      margin-width: 220px
+      margin-width: 280px
 
 execute:
   enabled: false

@@ -1,0 +1,12 @@
+{
+  "name": "Algorithmikee blog",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "forwardPorts": [8427],
+  "portsAttributes": {
+    "8427": {
+      "label": "Blog preview",
+      "onAutoForward": "notify"
+    }
+  }
+}
