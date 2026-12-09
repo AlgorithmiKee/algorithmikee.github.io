@@ -31,6 +31,10 @@ div.quarto-post .listing-category, .quarto-title .quarto-category {
 }
 .quarto-post a:hover .listing-title, .quarto-post .listing-title a:hover { color: var(--accent); }
 main img { max-width: 100%; height: auto; }
+main figure img, main p > img:only-child {
+  display: block;
+  margin-inline: auto;
+}
 main .math.display { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 main mjx-container[display=true] { min-width: max-content; }
 div.sourceCode { background: #f0f3ed; border: 1px solid var(--rule); border-radius: 4px; }
