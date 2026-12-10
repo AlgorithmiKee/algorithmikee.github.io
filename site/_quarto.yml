@@ -8,10 +8,9 @@ website:
   site-url: https://algorithmikee.github.io
   navbar:
     background: light
-    right:
-      - text: Notes
-        href: index.qmd
-  search: false
+  search:
+    location: navbar
+    type: textbox
 
 from: markdown-blank_before_blockquote
 format:
@@ -23,7 +22,44 @@ format:
       text: |
         <script>
         // The MDP note uses \exist for the existential quantifier.
-        window.MathJax = {tex: {macros: {exist: "\\exists"}}};
+        window.MathJax = {
+          loader: {load: ["[tex]/mathtools"]},
+          tex: {
+            packages: {"[+]": ["mathtools"]},
+            macros: {exist: "\\exists"}
+          }
+        };
+        const quartoMatchMedia = window.matchMedia.bind(window);
+        window.matchMedia = query =>
+          quartoMatchMedia(query === "(max-width: 991px)" ? "(max-width: 0px)" : query);
+        const forceInlineSearch = () => {
+          const nativeMatchMedia = window.matchMedia.bind(window);
+          window.matchMedia = query =>
+            nativeMatchMedia(query === "(max-width: 991px)" ? "(max-width: 0px)" : query);
+        };
+        forceInlineSearch();
+        document.addEventListener("DOMContentLoaded", forceInlineSearch, {capture: true});
+        const syncSearchResultEdges = () => {
+          const content = document.querySelector("main.content");
+          if (!content) return;
+          const bounds = content.getBoundingClientRect();
+          document.documentElement.style.setProperty("--search-results-left", `${bounds.left}px`);
+          document.documentElement.style.setProperty("--search-results-width", `${bounds.width}px`);
+        };
+        document.addEventListener("DOMContentLoaded", () => {
+          syncSearchResultEdges();
+          const observer = new MutationObserver(() => {
+            requestAnimationFrame(syncSearchResultEdges);
+          });
+          observer.observe(document.body, {childList: true, subtree: true});
+          window.addEventListener("resize", syncSearchResultEdges);
+        });
+        document.addEventListener("click", event => {
+          if (!event.target.closest("#quarto-search .aa-Label")) return;
+          setTimeout(() => {
+            document.querySelector("#quarto-search .aa-Input")?.focus();
+          }, 0);
+        }, true);
         </script>
     syntax-highlighting: github
     toc: true
