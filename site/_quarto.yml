@@ -4,7 +4,7 @@ project:
     - "posts/**/figs/**"
 
 website:
-  title: "Ke Zhang"
+  title: "Ke Zhang's Blog"
   site-url: https://algorithmikee.github.io
   navbar:
     background: light
@@ -47,6 +47,24 @@ format:
           document.documentElement.style.setProperty("--search-results-width", `${bounds.width}px`);
         };
         document.addEventListener("DOMContentLoaded", () => {
+          const title = document.querySelector("#title-block-header");
+          const categories = title?.querySelector(".quarto-categories");
+          const date = title?.querySelector(".quarto-title-meta .date");
+          if (categories && date) {
+            const published = date.closest(".quarto-title-meta > div");
+            categories.prepend(date);
+            published?.remove();
+          }
+          const authorHeading = [...(title?.querySelectorAll(".quarto-title-meta-heading") ?? [])]
+            .find(heading => heading.textContent.trim().toLowerCase() === "author");
+          const authorBlock = authorHeading?.parentElement;
+          const author = authorBlock?.querySelector(".quarto-title-meta-contents");
+          if (categories && author) {
+            author.classList.add("article-author");
+            categories.append(author);
+            authorBlock.remove();
+          }
+
           syncSearchResultEdges();
           const observer = new MutationObserver(() => {
             requestAnimationFrame(syncSearchResultEdges);

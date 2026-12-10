@@ -1,6 +1,6 @@
 ---
-title: "Technical notes"
-subtitle: "Ke Zhang’s notebook on machine learning, mathematics, and software engineering."
+title: "Welcome to my homepage!"
+subtitle: "Here you can see my blog posts on signal processing, machine learning, mathematics, finance, and more."
 toc: false
 page-layout: article
 listing:
