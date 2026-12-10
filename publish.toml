@@ -35,3 +35,19 @@ description = "Equal-dollar investments, harmonic-mean, HM-AM inequality."
 [[post]]
 source = "Machine_Learning/gaussian-bayes-classifier.md"
 description = "Gaussian generative classification, discriminant functions, decision boundaries, LDA, naive Bayes, and maximum-likelihood estimation."
+
+[[post]]
+source = "Machine_Learning/gradient-approx.md"
+description = "Monte Carlo gradient estimation with the score-function method and reparameterization trick, illustrated with Gaussian examples."
+
+[[post]]
+source = "Machine_Learning/bias-variance-trade-off.md"
+description = "How squared prediction error decomposes into noise, squared bias, and variance, with derivations for regression."
+
+[[post]]
+source = "Machine_Learning/bayes-linear-regression.md"
+description = "Posterior and predictive distributions in weight space and function space, with an online update linked to the Kalman filter."
+
+[[post]]
+source = "Math/lin-2nd-order-ode.md"
+description = "Solution methods for homogeneous and forced second-order linear equations, with worked initial-value problems."
