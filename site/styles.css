@@ -23,9 +23,14 @@ h1.title { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.08; letter-spacin
 #title-block-header { padding-top: clamp(1.6rem, 5vw, 4rem); margin-bottom: 2rem; }
 #title-block-header .subtitle { color: var(--muted); line-height: 1.5; font-size: 1.14rem; max-width: 36rem; }
 main h2 { margin-top: 2.8rem; border-color: var(--rule); }
-div.quarto-post { padding: 1.6rem 0; border-top: 1px solid var(--rule); border-bottom: 0; }
+div.quarto-post {
+  padding: 1.5rem 0;
+  margin-bottom: 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 0;
+}
 div.quarto-post .listing-title { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.15; }
-div.quarto-post .listing-description { color: var(--muted); max-width: 43rem; }
+div.quarto-post .listing-description { color: var(--muted); max-width: 43rem; margin-bottom: 0; }
 div.quarto-post .listing-category, .quarto-title .quarto-category {
   border: 0; border-radius: 0; color: var(--accent); padding-left: 0; font-weight: 650;
 }
@@ -39,7 +44,7 @@ main .math.display { display: block; max-width: 100%; overflow-x: auto; overflow
 main mjx-container[display=true] { min-width: max-content; }
 div.sourceCode { background: #f0f3ed; border: 1px solid var(--rule); border-radius: 4px; }
 pre.sourceCode { padding: 1rem; }
-blockquote { border-color: #9ab6a7; color: var(--ink); }
+blockquote.blockquote { border-left: 2px solid rgba(0, 112, 224, 0.32); color: #000; background-color: #f9f9f9; }
 #TOC {
   font-size: .86rem;
   line-height: 1.75; /* Space within each TOC item */
@@ -71,7 +76,6 @@ main table { display: block; max-width: 100%; overflow-x: auto; }
 .quarto-listing-default div.quarto-post .listing-title a:hover { color: var(--accent); }
 @media (max-width: 767px) {
   #title-block-header { margin-bottom: 1.5rem; }
-  div.quarto-post { padding: 1.2rem 0; }
   .quarto-listing-default div.quarto-post { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
   .quarto-listing-default div.quarto-post .body { grid-column: 1; grid-row: 2; }
 }
