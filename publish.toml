@@ -13,6 +13,10 @@ source = "Machine_Learning/bayes-decision-theory.md"
 description = "Expected-loss decision-making, Bayes risk minimization, optimal prediction under common losses, and binary classification thresholds."
 
 [[post]]
+source = "Machine_Learning/bayes-inference.md"
+description = "Prior and posterior predictive distributions, Bayesian inference versus MAP, and recursive updates with connections to filtering."
+
+[[post]]
 source = "Machine_Learning/kl-divergence.md"
 description = "Forward and reverse KL divergence, including their links to maximum likelihood, mode seeking, support seeking, and the ELBO."
 
@@ -35,6 +39,10 @@ description = "Equal-dollar investments, harmonic-mean, HM-AM inequality."
 [[post]]
 source = "Machine_Learning/gaussian-bayes-classifier.md"
 description = "Gaussian generative classification, discriminant functions, decision boundaries, LDA, naive Bayes, and maximum-likelihood estimation."
+
+[[post]]
+source = "Machine_Learning/gmm.md"
+description = "Gaussian mixture models for soft clustering, with posterior responsibilities and derivations of the expectation-maximization updates."
 
 [[post]]
 source = "Machine_Learning/gradient-approx.md"

@@ -26,7 +26,11 @@ format:
           loader: {load: ["[tex]/mathtools"]},
           tex: {
             packages: {"[+]": ["mathtools"]},
-            macros: {exist: "\\exists"}
+            macros: {
+              exist: "\\exists",
+              argmax: "\\operatorname*{arg\\,max}",
+              argmin: "\\operatorname*{arg\\,min}"
+            }
           }
         };
         const quartoMatchMedia = window.matchMedia.bind(window);
