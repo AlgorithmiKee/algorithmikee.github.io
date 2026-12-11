@@ -201,6 +201,14 @@ a:any-link { color: var(--accent); }
 #quarto-search-results {
   display: grid;
   gap: 0;
+  position: fixed;
+  top: 66px;
+  right: 0;
+  left: 0;
+  z-index: 1020;
+  max-height: calc(100vh - 66px);
+  overflow-y: auto;
+  pointer-events: none;
 }
 #quarto-search-results .aa-Panel {
   position: relative !important;
@@ -211,6 +219,10 @@ a:any-link { color: var(--accent); }
   width: 100% !important;
   max-width: none !important;
   transform: none !important;
+  pointer-events: auto;
+}
+body:has(#quarto-search:focus-within) .navbar {
+  transform: translateY(0) !important;
 }
 #quarto-search-results .aa-Panel:has(.quarto-search-no-results.no-query) {
   display: none;
@@ -272,7 +284,7 @@ a:any-link { color: var(--accent); }
   #quarto-search-results {
     grid-template-columns:
       [screen-start] 1.5em
-      [screen-start-inset page-start page-start-inset body-start-outset] 5fr
+      [screen-start-inset page-start page-start-inset] 5fr
       [body-start] 1.5em
       [body-content-start] minmax(500px, calc(760px - 3em))
       [body-content-end] 1.5em
@@ -286,7 +298,7 @@ a:any-link { color: var(--accent); }
   body.fullcontent #quarto-search-results {
     grid-template-columns:
       [screen-start] 1.5em
-      [screen-start-inset page-start page-start-inset body-start-outset] 5fr
+      [screen-start-inset page-start page-start-inset] 5fr
       [body-start] 1.5em
       [body-content-start] minmax(500px, calc(760px - 3em))
       [body-content-end] 1.5em
@@ -561,4 +573,9 @@ main .table { --bs-table-border-color: var(--rule); }
     width: 100% !important;
     max-width: none !important;
   }
+}
+a.anchorjs-link:any-link,
+a.anchorjs-link:any-link:hover,
+a.anchorjs-link:any-link:focus {
+  color: var(--ink);
 }

@@ -32,9 +32,17 @@ python -m http.server 8427 --bind 127.0.0.1 --directory docs
 
 Open [the local preview](http://127.0.0.1:8427/). If the preview server is already running, run only the build command and refresh the browser. The build reads the current working files in the chosen notes checkout, including local edits. It stages the selected posts and linked figures in a temporary directory, then replaces `docs/` after Quarto renders successfully.
 
+To rebuild automatically after changes to `site/`, `publish.toml`, or files in the notes checkout, add `--watch`:
+
+```powershell
+python build.py --notes "$env:USERPROFILE/Desktop/notes" --watch
+```
+
+The watcher performs an initial build and then rebuilds each time watched files stop changing. Keep the local preview server running in a second terminal and refresh the page after a successful rebuild. Press Ctrl+C to stop the watcher.
+
 ## Customize the layout
 
-Edit `site/_quarto.yml` for the theme, navigation, or article layout. Edit `site/index.qmd` for the homepage and `site/styles.css` for typography and spacing. Run the build again to preview your changes.
+Edit `site/_quarto.yml` for the theme, navigation, or article layout. Edit `site/index.qmd` for the homepage and `site/styles.css` for typography and spacing. Run the build again, or use `--watch`, to preview your changes.
 
 ## Automatic publishing
 

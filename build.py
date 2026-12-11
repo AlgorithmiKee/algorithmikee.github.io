@@ -1,11 +1,13 @@
 """Build the Pages site using only the notes listed in publish.toml (Python 3.11+)."""
 import argparse
+import hashlib
 import json
 import os
 import re
 import shutil
 import subprocess
 import tempfile
+import time
 import tomllib
 from html.parser import HTMLParser
 from pathlib import Path
@@ -13,6 +15,8 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 MEDIA = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif", ".pdf"}
+WATCH_TEXT_SUFFIXES = {".css", ".html", ".js", ".md", ".py", ".qmd", ".toml", ".yaml", ".yml"}
+WATCH_INTERVAL_SECONDS = 1
 
 
 class LinkedMedia(HTMLParser):
@@ -138,9 +142,70 @@ def build(notes, quarto, work):
     print(f"Built {len(posts)} posts in {destination}")
 
 
+def watched_files(notes):
+    yield ROOT / "build.py"
+    yield ROOT / "publish.toml"
+    for root in (ROOT / "site", notes):
+        for path in root.rglob("*"):
+            relative = path.relative_to(root)
+            if path.is_file() and ".git" not in relative.parts:
+                yield path
+
+
+def watch_snapshot(notes):
+    snapshot = {}
+    for path in watched_files(notes):
+        try:
+            stat = path.stat()
+            content = None
+            if path.suffix.lower() in WATCH_TEXT_SUFFIXES:
+                content = hashlib.blake2b(path.read_bytes(), digest_size=16).digest()
+        except FileNotFoundError:
+            continue
+        snapshot[path] = (stat.st_mtime_ns, stat.st_size, content)
+    return snapshot
+
+
+def build_once(notes, quarto):
+    with tempfile.TemporaryDirectory(prefix=".blog-build-", dir=ROOT) as temp:
+        build(notes, quarto, Path(temp))
+
+
+def watch(notes, quarto):
+    print("Watching site files, publish.toml, and notes for changes; press Ctrl+C to stop.")
+    previous = watch_snapshot(notes)
+    try:
+        build_once(notes, quarto)
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        print(f"Build failed: {error}", flush=True)
+    while True:
+        try:
+            time.sleep(WATCH_INTERVAL_SECONDS)
+            current = watch_snapshot(notes)
+            if current == previous:
+                continue
+            previous = current
+            time.sleep(WATCH_INTERVAL_SECONDS)
+            if watch_snapshot(notes) != current:
+                continue
+            print("Change detected; rebuilding...")
+            build_once(notes, quarto)
+        except (OSError, subprocess.CalledProcessError, ValueError) as error:
+            print(f"Build failed: {error}", flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--notes", required=True, type=Path, help="Local notes checkout")
+    parser.add_argument(
+        "--watch",
+        action="store_true",
+        help="Rebuild when blog or notes source files change",
+    )
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix=".blog-build-", dir=ROOT) as temp:
-        build(args.notes.resolve(), find_quarto(), Path(temp))
+    notes = args.notes.resolve()
+    quarto = find_quarto()
+    try:
+        watch(notes, quarto) if args.watch else build_once(notes, quarto)
+    except KeyboardInterrupt:
+        print("\nStopped watching.")
