@@ -70,8 +70,60 @@ format:
           }
 
           syncSearchResultEdges();
+          let searchMathFrame;
+          const findIncompleteMath = text => {
+            const open = [];
+            let orphanCloseEnd = 0;
+            const delimiters = /\\[()[\]]/g;
+            let match;
+            while ((match = delimiters.exec(text))) {
+              if (match[0] === "\\(" || match[0] === "\\[") {
+                open.push({delimiter: match[0], offset: match.index});
+              } else if (open.at(-1)?.delimiter ===
+                  (match[0] === "\\)" ? "\\(" : "\\[")) {
+                open.pop();
+              } else {
+                orphanCloseEnd = delimiters.lastIndex;
+              }
+            }
+            return {orphanCloseEnd, trailingStart: open[0]?.offset};
+          };
+          const normalizeSearchMath = result => {
+            let text = result.textContent;
+            const hasDelimiter = /\\[()[\]]/.test(text);
+            if (!hasDelimiter && !/^\s*\\[A-Za-z]/.test(text)) return;
+
+            result.textContent = text;
+            if (!hasDelimiter) {
+              result.textContent = "…";
+              return;
+            }
+            let incomplete = findIncompleteMath(text);
+            if (incomplete.orphanCloseEnd) {
+              text = text.slice(incomplete.orphanCloseEnd).trimStart();
+              incomplete = findIncompleteMath(text);
+            }
+            if (incomplete.trailingStart !== undefined) {
+              text = `${text.slice(0, incomplete.trailingStart).trimEnd()} …`;
+            }
+            result.textContent = text;
+          };
+          const typesetSearchResults = () => {
+            searchMathFrame = undefined;
+            document.querySelectorAll(
+              "#quarto-search-results .search-result-text"
+            ).forEach(result => {
+              normalizeSearchMath(result);
+              if (/\\(?:\(|\[)/.test(result.textContent)) {
+                window.Quarto?.typesetMath?.(result);
+              }
+            });
+          };
           const observer = new MutationObserver(() => {
             requestAnimationFrame(syncSearchResultEdges);
+            if (searchMathFrame === undefined) {
+              searchMathFrame = requestAnimationFrame(typesetSearchResults);
+            }
           });
           observer.observe(document.body, {childList: true, subtree: true});
           window.addEventListener("resize", syncSearchResultEdges);

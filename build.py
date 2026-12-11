@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import time
 import tomllib
+from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -139,7 +140,8 @@ def build(notes, quarto, work):
         if previous.exists():
             previous.rename(destination)
         raise
-    print(f"Built {len(posts)} posts in {destination}")
+    timestamp = datetime.now().strftime("%Y-%m-%d, %H:%M")
+    print(f"[{timestamp}] Built {len(posts)} posts in {destination}")
 
 
 def watched_files(notes):
