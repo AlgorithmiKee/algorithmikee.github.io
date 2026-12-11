@@ -129,10 +129,62 @@ format:
           window.addEventListener("resize", syncSearchResultEdges);
         });
         document.addEventListener("click", event => {
-          if (!event.target.closest("#quarto-search .aa-Label")) return;
-          setTimeout(() => {
-            document.querySelector("#quarto-search .aa-Input")?.focus();
-          }, 0);
+          const searchLabel = event.target.closest("#quarto-search .aa-Label");
+          if (searchLabel) {
+            setTimeout(() => {
+              document.querySelector("#quarto-search .aa-Input")?.focus();
+            }, 0);
+            return;
+          }
+
+          const anchor = event.target.closest("a.anchorjs-link");
+          if (!anchor) return;
+          const copyFallback = () => {
+            const textarea = document.createElement("textarea");
+            textarea.value = anchor.href;
+            textarea.setAttribute("readonly", "");
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.append(textarea);
+            textarea.select();
+            const copied = document.execCommand("copy");
+            textarea.remove();
+            if (!copied) throw new Error("The browser rejected the clipboard copy.");
+          };
+          const copyLink = navigator.clipboard?.writeText
+            ? navigator.clipboard.writeText(anchor.href).catch(copyFallback)
+            : Promise.resolve().then(copyFallback);
+          copyLink.then(() => {
+            anchor.classList.add("anchorjs-link-copied");
+            anchor.setAttribute("aria-label", "Section link copied");
+            anchor.title = "Section link copied";
+            let status = document.querySelector("#section-link-copy-status");
+            if (!status) {
+              status = document.createElement("span");
+              status.id = "section-link-copy-status";
+              status.className = "visually-hidden";
+              status.setAttribute("role", "status");
+              status.setAttribute("aria-live", "polite");
+              document.body.append(status);
+            }
+            status.textContent = "Section link copied to clipboard.";
+            setTimeout(() => {
+              anchor.classList.remove("anchorjs-link-copied");
+              anchor.setAttribute("aria-label", "Anchor");
+              anchor.title = "";
+              status.textContent = "";
+            }, 1600);
+          }).catch(error => {
+            console.error("Could not copy section link:", error);
+            anchor.classList.add("anchorjs-link-copy-failed");
+            anchor.setAttribute("aria-label", "Could not copy section link");
+            anchor.title = "Could not copy section link";
+            setTimeout(() => {
+              anchor.classList.remove("anchorjs-link-copy-failed");
+              anchor.setAttribute("aria-label", "Anchor");
+              anchor.title = "";
+            }, 1600);
+          });
         }, true);
         </script>
     syntax-highlighting: github
