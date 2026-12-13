@@ -258,11 +258,13 @@ body:has(#quarto-search:focus-within) .navbar {
   background-color: var(--quote-background);
 }
 :is(#quarto-search-results, .aa-DetachedOverlay) li.aa-Item[aria-selected] .search-item,
+:is(#quarto-search-results, .aa-DetachedOverlay) li.aa-Item[aria-selected] .search-item.search-result-more,
 :is(#quarto-search-results, .aa-DetachedOverlay) li.aa-Item[aria-selected] .search-item :is(.search-result-section, .search-result-text, .search-result-title-container, .search-result-text-container) {
   color: var(--ink);
   background-color: var(--paper);
 }
 :is(#quarto-search-results, .aa-DetachedOverlay) li.aa-Item[aria-selected="true"] .search-item,
+:is(#quarto-search-results, .aa-DetachedOverlay) li.aa-Item[aria-selected="true"] .search-item.search-result-more,
 :is(#quarto-search-results, .aa-DetachedOverlay) li.aa-Item[aria-selected="true"] .search-item :is(.search-result-section, .search-result-text, .search-result-title-container, .search-result-text-container) {
   background-color: var(--code-background);
 }

@@ -67,7 +67,6 @@ format:
         };
         document.addEventListener("DOMContentLoaded", () => {
           syncSearchResultEdges();
-          let searchMathFrame;
           const findIncompleteMath = text => {
             const open = [];
             let orphanCloseEnd = 0;
@@ -85,25 +84,42 @@ format:
             }
             return {orphanCloseEnd, trailingStart: open[0]?.offset};
           };
-          const normalizeSearchMath = result => {
+          const prepareSearchMath = (result, pending) => {
             let text = result.textContent;
-            const hasDelimiter = /\\[()[\]]/.test(text);
-            if (!hasDelimiter && !/^\s*\\[A-Za-z]/.test(text)) return;
+            if (!/\\[()[\]A-Za-z]/.test(text)) return;
 
-            result.textContent = text;
-            if (!hasDelimiter) {
-              result.textContent = "…";
+            // Quarto may clip one or both delimiters of an equation.
+            const mark = result.querySelector("mark.search-match");
+            const incomplete = findIncompleteMath(text);
+            if (incomplete.trailingStart !== undefined) {
+              text = text.slice(0, incomplete.trailingStart).trimEnd() + " …";
+            }
+            text = text.slice(incomplete.orphanCloseEnd).trimStart();
+            const parts = text.split(/(\\\(.*?\\\)|\\\[.*?\\\])/s);
+            if (!text || text === "…" || (parts.length === 1 && /\\[A-Za-z]/.test(text))) {
+              if (mark) result.replaceChildren(mark, " …");
+              else result.textContent = "…";
               return;
             }
-            let incomplete = findIncompleteMath(text);
-            if (incomplete.orphanCloseEnd) {
-              text = text.slice(incomplete.orphanCloseEnd).trimStart();
-              incomplete = findIncompleteMath(text);
+
+            // Keep prose and its highlight readable while MathJax loads.
+            result.replaceChildren();
+            for (const [i, part] of parts.entries()) {
+              if (i % 2) {
+                const math = document.createElement("span");
+                math.hidden = true;
+                math.textContent = part;
+                const placeholder = document.createElement("span");
+                placeholder.append("…", math);
+                result.append(placeholder);
+                pending.push(math);
+              } else if (mark && !mark.isConnected && part.includes(mark.textContent)) {
+                const start = part.indexOf(mark.textContent);
+                result.append(part.slice(0, start), mark, part.slice(start + mark.textContent.length));
+              } else {
+                result.append(part);
+              }
             }
-            if (incomplete.trailingStart !== undefined) {
-              text = `${text.slice(0, incomplete.trailingStart).trimEnd()} …`;
-            }
-            result.textContent = text;
           };
           // Only dynamic search snippets still contain TeX in the browser.
           let searchMath;
@@ -118,29 +134,30 @@ format:
           });
           const processing = new WeakMap();
           const typesetSearchResults = async () => {
-            searchMathFrame = undefined;
             const pending = [];
             document.querySelectorAll("#quarto-search-results .search-result-text").forEach(result => {
               if (result.querySelector("mjx-container") ||
                   processing.get(result) === result.textContent) return;
-              normalizeSearchMath(result);
+              prepareSearchMath(result, pending);
               processing.set(result, result.textContent);
-              if (/\\(?:\(|\[)/.test(result.textContent)) pending.push(result);
             });
             if (!pending.length) return;
             searchMath ??= loadSearchMath();
             await searchMath;
-            const current = pending.filter(result => result.isConnected &&
-              !result.querySelector("mjx-container"));
-            if (current.length) await window.MathJax.typesetPromise(current);
+            const current = pending.filter(math => math.isConnected);
+            if (!current.length) return;
+            await window.MathJax.typesetPromise(current);
+            for (const math of current) {
+              // A new query can replace the result during typesetting.
+              if (math.isConnected && math.querySelector("mjx-container")) {
+                math.parentNode.replaceWith(...math.childNodes);
+              }
+            }
           };
           const observer = new MutationObserver(() => {
-            requestAnimationFrame(syncSearchResultEdges);
-            if (searchMathFrame === undefined) {
-              searchMathFrame = requestAnimationFrame(() => typesetSearchResults().catch(console.error));
-            }
+            typesetSearchResults().catch(console.error);
           });
-          observer.observe(document.body, {childList: true, subtree: true});
+          observer.observe(document.getElementById("quarto-search-results"), {childList: true, subtree: true});
           window.addEventListener("resize", syncSearchResultEdges);
         });
         document.addEventListener("click", event => {
