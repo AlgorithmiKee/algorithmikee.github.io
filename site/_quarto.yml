@@ -25,30 +25,6 @@ format:
     include-in-header:
       text: |
         <script>
-        // The MDP note uses \exist for the existential quantifier.
-        window.MathJax = {
-          loader: {load: ["[tex]/mathtools"]},
-          tex: {
-            packages: {"[+]": ["mathtools"]},
-            macros: {
-              exist: "\\exists",
-              argmax: "\\operatorname*{arg\\,max}",
-              argmin: "\\operatorname*{arg\\,min}"
-            }
-          }
-        };
-        // Show the introduction immediately, then reveal typeset paragraphs together.
-        document.documentElement.classList.add("math-pending");
-        const revealMath = () => document.documentElement.classList.remove("math-pending");
-        // Keep the text readable even if the external script stalls or fails.
-        setTimeout(revealMath, 4000);
-        document.addEventListener("DOMContentLoaded", async () => {
-          try {
-            await window.MathJax?.startup?.promise;
-          } finally {
-            revealMath();
-          }
-        });
         const quartoMatchMedia = window.matchMedia.bind(window);
         window.matchMedia = query =>
           quartoMatchMedia(query === "(max-width: 991px)" ? "(max-width: 0px)" : query);
@@ -129,26 +105,39 @@ format:
             }
             result.textContent = text;
           };
-          const typesetSearchResults = () => {
+          // Only dynamic search snippets still contain TeX in the browser.
+          let searchMath;
+          const loadSearchMath = () => new Promise((resolve, reject) => {
+            const config = document.getElementById("search-math-config");
+            window.MathJax = JSON.parse(config.textContent);
+            const script = document.createElement("script");
+            script.src = `https://cdn.jsdelivr.net/npm/mathjax@${config.dataset.version}/tex-svg.js`;
+            script.onload = () => resolve(window.MathJax.startup.promise);
+            script.onerror = () => reject(new Error("Could not load MathJax for search"));
+            document.head.append(script);
+          });
+          const processing = new WeakMap();
+          const typesetSearchResults = async () => {
             searchMathFrame = undefined;
             const pending = [];
-            document.querySelectorAll(
-              "#quarto-search-results .search-result-text"
-            ).forEach(result => {
-              if (result.querySelector("mjx-container")) return;
+            document.querySelectorAll("#quarto-search-results .search-result-text").forEach(result => {
+              if (result.querySelector("mjx-container") ||
+                  processing.get(result) === result.textContent) return;
               normalizeSearchMath(result);
-              if (/\\(?:\(|\[)/.test(result.textContent)) {
-                pending.push(result);
-              }
+              processing.set(result, result.textContent);
+              if (/\\(?:\(|\[)/.test(result.textContent)) pending.push(result);
             });
-            if (pending.length) {
-              window.MathJax?.typesetPromise?.(pending).catch(console.error);
-            }
+            if (!pending.length) return;
+            searchMath ??= loadSearchMath();
+            await searchMath;
+            const current = pending.filter(result => result.isConnected &&
+              !result.querySelector("mjx-container"));
+            if (current.length) await window.MathJax.typesetPromise(current);
           };
           const observer = new MutationObserver(() => {
             requestAnimationFrame(syncSearchResultEdges);
             if (searchMathFrame === undefined) {
-              searchMathFrame = requestAnimationFrame(typesetSearchResults);
+              searchMathFrame = requestAnimationFrame(() => typesetSearchResults().catch(console.error));
             }
           });
           observer.observe(document.body, {childList: true, subtree: true});

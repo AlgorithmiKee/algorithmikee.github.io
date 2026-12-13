@@ -31,5 +31,6 @@ if [[ ! -d "$NOTES_DIR/.git" ]]; then
     https://github.com/AlgorithmiKee/notes.git "$NOTES_DIR"
 fi
 
+npm ci --prefix "$REPO_DIR" --ignore-scripts
 python3 "$REPO_DIR/build.py" --notes "$NOTES_DIR"
 printf '\nCodespace ready. Notes: %s\n' "$NOTES_DIR"

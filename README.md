@@ -8,7 +8,24 @@ Edit `publish.toml`. Each `[[post]]` entry contains a source path relative to th
 
 ## Build and preview
 
-Install [Quarto](https://quarto.org/docs/get-started/) and Python 3.11 or later. To preview embedded PDF figures inline, install Ghostscript and put `gs` or `gswin64c` on your PATH. Without it, the local preview links to the original PDFs.
+Install [Quarto](https://quarto.org/docs/get-started/), Python 3.11 or later and Node.js 22 with npm. Run `npm ci --ignore-scripts` in the repository once and again when the lockfile changes. Codespaces and GitHub Actions run this step automatically. To preview embedded PDF figures inline, install Ghostscript and put `gs` or `gswin64c` on your PATH. Without it, the local preview links to the original PDFs.
+
+To keep npm dependencies inside the `github-pages` Conda environment on macOS or Linux, use the following setup in place of the repository-local npm install.
+
+```bash
+conda activate github-pages
+conda install nodejs=22
+mkdir -p "$CONDA_PREFIX/blog-math"
+cp package.json package-lock.json "$CONDA_PREFIX/blog-math/"
+npm ci --prefix "$CONDA_PREFIX/blog-math" --ignore-scripts
+python build.py --notes ../notes
+```
+
+### Math rendering
+
+After Quarto builds the pages and search index, `build.py` runs `render-math.cjs`. MathJax generates HTML and assistive MathML for each expression and saves a shared stylesheet and fonts under `docs/site_libs/mathjax/`. Article equations work with JavaScript disabled. Search results load MathJax from jsDelivr on demand.
+
+Keep writing TeX in the notes. Add shared macros in `render-math.cjs`. A TeX error reports the generated HTML file, line and expression and stops the build before replacing `docs/`.
 
 ### GitHub Codespaces
 

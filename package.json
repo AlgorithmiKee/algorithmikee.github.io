@@ -1,0 +1,8 @@
+{
+  "name": "algorithmikee-blog",
+  "private": true,
+  "dependencies": {
+    "mathjax": "4.1.3",
+    "parse5": "^7.3.0"
+  }
+}

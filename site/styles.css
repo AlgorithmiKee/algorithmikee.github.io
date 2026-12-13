@@ -238,6 +238,12 @@ body.nav-fixed { padding-top: var(--navbar-height); }
     0 0.5rem 1rem -0.25rem rgb(0 0 0 / 16%),
     0 0.35rem 1.25rem rgb(0 0 0 / 10%);
 }
+/* Quarto's two-line limit clips typeset fractions and display equations. */
+#quarto-search-results .search-result-text:has(mjx-container) {
+  display: block;
+  max-height: none;
+  overflow-x: auto;
+}
 body:has(#quarto-search:focus-within) .navbar {
   transform: translateY(0) !important;
 }
@@ -382,12 +388,6 @@ main img { max-width: 100%; height: auto; }
 main figure img, main p > img:only-child {
   display: block;
   margin-inline: auto;
-}
-.math-pending main .math.inline { overflow-wrap: anywhere; }
-/* Only defer blocks whose position depends on the first untypeset equation. */
-.math-pending :is(main, main section) > :not(section):has(.math),
-.math-pending :is(main, main section) > :has(.math) ~ * {
-  visibility: hidden;
 }
 /* Keep wide formulas inside indented paragraphs on narrow screens. */
 main blockquote p:has(> .math.inline) { overflow-x: auto; }
