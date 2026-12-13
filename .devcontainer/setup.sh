@@ -21,6 +21,11 @@ if [[ "$installed_quarto" != "$QUARTO_VERSION" ]]; then
   sudo dpkg --install "$package"
 fi
 
+if ! command -v gs >/dev/null; then
+  sudo apt-get update
+  sudo apt-get install -y ghostscript
+fi
+
 if [[ ! -d "$NOTES_DIR/.git" ]]; then
   git clone --branch main --single-branch \
     https://github.com/AlgorithmiKee/notes.git "$NOTES_DIR"

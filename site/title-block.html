@@ -1,0 +1,22 @@
+<header id="title-block-header" class="quarto-title-block default">
+  <div class="quarto-title">
+    <h1 class="title">$title$</h1>
+    $if(subtitle)$
+    <p class="subtitle lead">$subtitle$</p>
+    $endif$
+    $if(categories)$
+    <div class="quarto-categories">
+      $if(date)$<p class="date">$date$</p>$endif$
+      $for(categories)$
+      <div class="quarto-category">$categories$</div>
+      $endfor$
+      $for(by-author)$
+      <div class="article-author">$_title-meta-author.html()$</div>
+      $endfor$
+    </div>
+    $endif$
+  </div>
+  $if(description)$
+  <div class="description">$description$</div>
+  $endif$
+</header>

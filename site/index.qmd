@@ -16,7 +16,8 @@ listing:
 
 ```{=html}
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+// Set up the filter before the first post is painted.
+(() => {
   const panel = document.querySelector(".quarto-listing-category");
   const select = document.createElement("select");
   select.className = "form-select topic-select";
@@ -55,6 +56,6 @@ document.addEventListener("DOMContentLoaded", () => {
   new MutationObserver(syncSelection).observe(panel, {
     subtree: true, attributeFilter: ["class"]
   });
-}, {capture: true});
+})();
 </script>
 ```

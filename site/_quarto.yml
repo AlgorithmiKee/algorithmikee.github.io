@@ -1,5 +1,7 @@
 project:
   type: website
+  post-render:
+    - _pdf-figures.py
   resources:
     - "posts/**/figs/**"
 
@@ -17,6 +19,8 @@ format:
   html:
     theme: cosmo
     css: styles.css
+    template-partials:
+      - title-block.html
     html-math-method: mathjax
     include-in-header:
       text: |
@@ -33,6 +37,18 @@ format:
             }
           }
         };
+        // Show the introduction immediately, then reveal typeset paragraphs together.
+        document.documentElement.classList.add("math-pending");
+        const revealMath = () => document.documentElement.classList.remove("math-pending");
+        // Keep the text readable even if the external script stalls or fails.
+        setTimeout(revealMath, 4000);
+        document.addEventListener("DOMContentLoaded", async () => {
+          try {
+            await window.MathJax?.startup?.promise;
+          } finally {
+            revealMath();
+          }
+        });
         const quartoMatchMedia = window.matchMedia.bind(window);
         window.matchMedia = query =>
           quartoMatchMedia(query === "(max-width: 991px)" ? "(max-width: 0px)" : query);
@@ -43,6 +59,29 @@ format:
         };
         forceInlineSearch();
         document.addEventListener("DOMContentLoaded", forceInlineSearch, {capture: true});
+        // Follow Quarto's active item as labels wrap and TOC branches expand.
+        document.addEventListener("DOMContentLoaded", () => {
+          for (const panel of document.querySelectorAll(".quarto-listing-category, #TOC > ul")) {
+            const positionMarker = () => {
+              const active = panel.querySelector(".category.active, .nav-link.active");
+              if (!active) return;
+              const rect = active.getBoundingClientRect();
+              if (!rect.height) return;
+              const bounds = panel.getBoundingClientRect();
+              panel.style.setProperty("--marker-left", rect.left - bounds.left + "px");
+              panel.style.setProperty("--marker-offset", rect.top - bounds.top + "px");
+              panel.style.setProperty("--marker-height", rect.height + "px");
+              // Create the marker at its measured size so only later changes animate.
+              panel.toggleAttribute("data-marker-ready", true);
+            };
+            const resizeObserver = new ResizeObserver(positionMarker);
+            panel.querySelectorAll("button, li").forEach(item => resizeObserver.observe(item));
+            new MutationObserver(positionMarker).observe(panel, {
+              subtree: true, attributeFilter: ["class"]
+            });
+            positionMarker();
+          }
+        });
         const syncSearchResultEdges = () => {
           const content = document.querySelector("main.content");
           if (!content) return;
@@ -51,24 +90,6 @@ format:
           document.documentElement.style.setProperty("--search-results-width", `${bounds.width}px`);
         };
         document.addEventListener("DOMContentLoaded", () => {
-          const title = document.querySelector("#title-block-header");
-          const categories = title?.querySelector(".quarto-categories");
-          const date = title?.querySelector(".quarto-title-meta .date");
-          if (categories && date) {
-            const published = date.closest(".quarto-title-meta > div");
-            categories.prepend(date);
-            published?.remove();
-          }
-          const authorHeading = [...(title?.querySelectorAll(".quarto-title-meta-heading") ?? [])]
-            .find(heading => heading.textContent.trim().toLowerCase() === "author");
-          const authorBlock = authorHeading?.parentElement;
-          const author = authorBlock?.querySelector(".quarto-title-meta-contents");
-          if (categories && author) {
-            author.classList.add("article-author");
-            categories.append(author);
-            authorBlock.remove();
-          }
-
           syncSearchResultEdges();
           let searchMathFrame;
           const findIncompleteMath = text => {
@@ -110,14 +131,19 @@ format:
           };
           const typesetSearchResults = () => {
             searchMathFrame = undefined;
+            const pending = [];
             document.querySelectorAll(
               "#quarto-search-results .search-result-text"
             ).forEach(result => {
+              if (result.querySelector("mjx-container")) return;
               normalizeSearchMath(result);
               if (/\\(?:\(|\[)/.test(result.textContent)) {
-                window.Quarto?.typesetMath?.(result);
+                pending.push(result);
               }
             });
+            if (pending.length) {
+              window.MathJax?.typesetPromise?.(pending).catch(console.error);
+            }
           };
           const observer = new MutationObserver(() => {
             requestAnimationFrame(syncSearchResultEdges);

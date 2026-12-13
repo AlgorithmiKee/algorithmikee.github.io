@@ -8,7 +8,7 @@ Edit `publish.toml`. Each `[[post]]` entry contains a source path relative to th
 
 ## Build and preview
 
-Install [Quarto](https://quarto.org/docs/get-started/) and Python 3.11 or later.
+Install [Quarto](https://quarto.org/docs/get-started/) and Python 3.11 or later. To preview embedded PDF figures inline, install Ghostscript and put `gs` or `gswin64c` on your PATH. Without it, the local preview links to the original PDFs.
 
 ### GitHub Codespaces
 
