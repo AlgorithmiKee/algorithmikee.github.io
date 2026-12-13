@@ -25,30 +25,6 @@ format:
     include-in-header:
       text: |
         <script>
-        // The MDP note uses \exist for the existential quantifier.
-        window.MathJax = {
-          loader: {load: ["[tex]/mathtools"]},
-          tex: {
-            packages: {"[+]": ["mathtools"]},
-            macros: {
-              exist: "\\exists",
-              argmax: "\\operatorname*{arg\\,max}",
-              argmin: "\\operatorname*{arg\\,min}"
-            }
-          }
-        };
-        // Show the introduction immediately, then reveal typeset paragraphs together.
-        document.documentElement.classList.add("math-pending");
-        const revealMath = () => document.documentElement.classList.remove("math-pending");
-        // Keep the text readable even if the external script stalls or fails.
-        setTimeout(revealMath, 4000);
-        document.addEventListener("DOMContentLoaded", async () => {
-          try {
-            await window.MathJax?.startup?.promise;
-          } finally {
-            revealMath();
-          }
-        });
         const quartoMatchMedia = window.matchMedia.bind(window);
         window.matchMedia = query =>
           quartoMatchMedia(query === "(max-width: 991px)" ? "(max-width: 0px)" : query);
@@ -91,7 +67,6 @@ format:
         };
         document.addEventListener("DOMContentLoaded", () => {
           syncSearchResultEdges();
-          let searchMathFrame;
           const findIncompleteMath = text => {
             const open = [];
             let orphanCloseEnd = 0;
@@ -109,49 +84,80 @@ format:
             }
             return {orphanCloseEnd, trailingStart: open[0]?.offset};
           };
-          const normalizeSearchMath = result => {
+          const prepareSearchMath = (result, pending) => {
             let text = result.textContent;
-            const hasDelimiter = /\\[()[\]]/.test(text);
-            if (!hasDelimiter && !/^\s*\\[A-Za-z]/.test(text)) return;
+            if (!/\\[()[\]A-Za-z]/.test(text)) return;
 
-            result.textContent = text;
-            if (!hasDelimiter) {
-              result.textContent = "…";
+            // Quarto may clip one or both delimiters of an equation.
+            const mark = result.querySelector("mark.search-match");
+            const incomplete = findIncompleteMath(text);
+            if (incomplete.trailingStart !== undefined) {
+              text = text.slice(0, incomplete.trailingStart).trimEnd() + " …";
+            }
+            text = text.slice(incomplete.orphanCloseEnd).trimStart();
+            const parts = text.split(/(\\\(.*?\\\)|\\\[.*?\\\])/s);
+            if (!text || text === "…" || (parts.length === 1 && /\\[A-Za-z]/.test(text))) {
+              if (mark) result.replaceChildren(mark, " …");
+              else result.textContent = "…";
               return;
             }
-            let incomplete = findIncompleteMath(text);
-            if (incomplete.orphanCloseEnd) {
-              text = text.slice(incomplete.orphanCloseEnd).trimStart();
-              incomplete = findIncompleteMath(text);
-            }
-            if (incomplete.trailingStart !== undefined) {
-              text = `${text.slice(0, incomplete.trailingStart).trimEnd()} …`;
-            }
-            result.textContent = text;
-          };
-          const typesetSearchResults = () => {
-            searchMathFrame = undefined;
-            const pending = [];
-            document.querySelectorAll(
-              "#quarto-search-results .search-result-text"
-            ).forEach(result => {
-              if (result.querySelector("mjx-container")) return;
-              normalizeSearchMath(result);
-              if (/\\(?:\(|\[)/.test(result.textContent)) {
-                pending.push(result);
+
+            // Keep prose and its highlight readable while MathJax loads.
+            result.replaceChildren();
+            for (const [i, part] of parts.entries()) {
+              if (i % 2) {
+                const math = document.createElement("span");
+                math.hidden = true;
+                math.textContent = part;
+                const placeholder = document.createElement("span");
+                placeholder.append("…", math);
+                result.append(placeholder);
+                pending.push(math);
+              } else if (mark && !mark.isConnected && part.includes(mark.textContent)) {
+                const start = part.indexOf(mark.textContent);
+                result.append(part.slice(0, start), mark, part.slice(start + mark.textContent.length));
+              } else {
+                result.append(part);
               }
+            }
+          };
+          // Only dynamic search snippets still contain TeX in the browser.
+          let searchMath;
+          const loadSearchMath = () => new Promise((resolve, reject) => {
+            const config = document.getElementById("search-math-config");
+            window.MathJax = JSON.parse(config.textContent);
+            const script = document.createElement("script");
+            script.src = `https://cdn.jsdelivr.net/npm/mathjax@${config.dataset.version}/tex-svg.js`;
+            script.onload = () => resolve(window.MathJax.startup.promise);
+            script.onerror = () => reject(new Error("Could not load MathJax for search"));
+            document.head.append(script);
+          });
+          const processing = new WeakMap();
+          const typesetSearchResults = async () => {
+            const pending = [];
+            document.querySelectorAll("#quarto-search-results .search-result-text").forEach(result => {
+              if (result.querySelector("mjx-container") ||
+                  processing.get(result) === result.textContent) return;
+              prepareSearchMath(result, pending);
+              processing.set(result, result.textContent);
             });
-            if (pending.length) {
-              window.MathJax?.typesetPromise?.(pending).catch(console.error);
+            if (!pending.length) return;
+            searchMath ??= loadSearchMath();
+            await searchMath;
+            const current = pending.filter(math => math.isConnected);
+            if (!current.length) return;
+            await window.MathJax.typesetPromise(current);
+            for (const math of current) {
+              // A new query can replace the result during typesetting.
+              if (math.isConnected && math.querySelector("mjx-container")) {
+                math.parentNode.replaceWith(...math.childNodes);
+              }
             }
           };
           const observer = new MutationObserver(() => {
-            requestAnimationFrame(syncSearchResultEdges);
-            if (searchMathFrame === undefined) {
-              searchMathFrame = requestAnimationFrame(typesetSearchResults);
-            }
+            typesetSearchResults().catch(console.error);
           });
-          observer.observe(document.body, {childList: true, subtree: true});
+          observer.observe(document.getElementById("quarto-search-results"), {childList: true, subtree: true});
           window.addEventListener("resize", syncSearchResultEdges);
         });
         document.addEventListener("click", event => {
