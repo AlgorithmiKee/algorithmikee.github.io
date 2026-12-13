@@ -384,9 +384,39 @@ code.sourceCode span:is(.kw, .cf, .dt) { font-weight: 600; }
 .code-copy-button-checked:hover > .bi::before { content: "\f272"; background-image: none; }
 blockquote.blockquote { border: 1px solid var(--rule); border-radius: 6px; color: var(--ink); background-color: var(--quote-background); padding: 1rem 1.25rem; }
 .panel-caption, .figure-caption, .subfigure-caption, .table-caption, figcaption, caption { color: var(--muted); }
-#quarto-margin-sidebar:has(> #TOC):has(~ main h1.title) {
+#quarto-margin-sidebar:has(> #TOC, > .quarto-listing-category):has(~ main h1.title) {
   /* Match Quarto's 1rem main top margin and -1px title-block margin. */
   margin-top: calc(var(--title-block-padding-top) + 1rem - 1px);
+}
+/* Align the capital letters despite the headings' different font sizes. */
+@media (min-width: 768px) {
+  #quarto-margin-sidebar:has(> .quarto-listing-category) ~ main h1.title,
+  .quarto-listing-category-title {
+    text-box: trim-start cap alphabetic;
+  }
+}
+#quarto-margin-sidebar .quarto-listing-category-title {
+  color: var(--ink);
+  line-height: 1.2;
+  font-weight: 500;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+.quarto-listing-category button.category {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 17.6px;
+  padding: 3.2px 0 12px 9.6px;
+  border: 0;
+  border-left: 1px solid var(--rule);
+}
+.topic-select { display: none; }
+@media (max-width: 767.98px) {
+  .topic-select { display: block; margin-bottom: 1rem; }
 }
 #TOC {
   font-size: .86rem;
@@ -403,11 +433,13 @@ blockquote.blockquote { border: 1px solid var(--rule); border-radius: 6px; color
 }
 .sidebar nav#TOC > ul a { border-left-color: var(--rule); }
 #TOC .nav-link:hover,
+.quarto-listing-category .category:hover,
 .quarto-title .quarto-category a:hover,
 .quarto-title .quarto-category a:focus-visible {
   color: var(--ink) !important;
   text-decoration: underline !important;
 }
+.quarto-listing-category .category.active,
 #TOC .nav-link.active,
 #TOC .nav-link.active:hover {
   color: var(--ink) !important;

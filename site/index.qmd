@@ -4,6 +4,7 @@ subtitle: "Here you can see my blog posts on signal processing, machine learning
 toc: false
 page-layout: article
 listing:
+  categories: true
   contents: "posts/**/*.qmd"
   sort: "publication-order asc"
   type: default
@@ -12,3 +13,48 @@ listing:
   sort-ui: false
   filter-ui: false
 ---
+
+```{=html}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const panel = document.querySelector(".quarto-listing-category");
+  const select = document.createElement("select");
+  select.className = "form-select topic-select";
+  select.setAttribute("aria-label", "Filter by category");
+
+  // Give Quarto native buttons before it binds its category click handlers.
+  for (const item of panel.querySelectorAll(".category")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "category";
+    button.dataset.category = item.dataset.category;
+    button.append(...item.childNodes);
+    item.replaceWith(button);
+    select.add(new Option(button.textContent, button.dataset.category));
+  }
+  const buttons = panel.querySelectorAll("button");
+  buttons[0].classList.add("active");
+  // Quarto skips empty hashes when navigating back to the full list.
+  window.addEventListener("hashchange", () => {
+    if (!new URLSearchParams(location.hash.slice(1)).get("category")) {
+      activateCategory("");
+    }
+  });
+  select.onchange = () => buttons[select.selectedIndex].click();
+  document.querySelector("#title-block-header").after(select);
+
+  // Quarto also changes the active category through post tags and URL hashes.
+  const syncSelection = () => {
+    for (const button of buttons) {
+      const active = button.classList.contains("active");
+      button.setAttribute("aria-pressed", active);
+      if (active) select.value = button.dataset.category;
+    }
+  };
+  syncSelection();
+  new MutationObserver(syncSelection).observe(panel, {
+    subtree: true, attributeFilter: ["class"]
+  });
+}, {capture: true});
+</script>
+```
