@@ -43,6 +43,10 @@ a:any-link { color: var(--accent); }
 }
 /* Reserve the fixed header before Quarto measures it. */
 body.nav-fixed { padding-top: var(--navbar-height); }
+/* Reserve space for the navbar on the first fragment jump, before Quarto
+   injects its own spacer. Keep the section layout stable as the target changes. */
+main section[id] { scroll-margin-top: calc(var(--navbar-height) + 1rem); }
+main section:target::before { content: none; }
 .navbar { height: var(--navbar-height); min-height: var(--navbar-height); border-bottom: 1px solid var(--rule); background: var(--paper) !important; }
 .navbar-container { height: 100%; margin-inline: auto; }
 .navbar-title { font-family: "Segoe UI", system-ui, sans-serif; font-size: 21.25px; line-height: 1.2; font-weight: bold; color: var(--ink); }

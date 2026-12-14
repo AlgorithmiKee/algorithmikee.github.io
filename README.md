@@ -6,6 +6,8 @@ A Quarto blog built from selected Markdown files in a separate notes checkout.
 
 Edit `publish.toml`. Each `[[post]]` entry contains a source path relative to the notes checkout and an optional description. Entries appear on the homepage in file order. Remove an entry and rebuild to take its page off the site. Keep editing the original Markdown and figures in the notes checkout.
 
+Use relative Markdown links between notes, such as `[decision theory](bayes-decision-theory.md#binary-classification)`. The build links to the HTML page when the target is in `publish.toml` and preserves the section fragment. Links to unpublished notes stay unchanged until you add those notes and rebuild.
+
 ## Build and preview
 
 Install [Quarto](https://quarto.org/docs/get-started/), Python 3.11 or later and Node.js 22 with npm. Run `npm ci --ignore-scripts` in the repository once and again when the lockfile changes. Codespaces and GitHub Actions run this step automatically. To preview embedded PDF figures inline, install Ghostscript and put `gs` or `gswin64c` on your PATH. Without it, the local preview links to the original PDFs.
