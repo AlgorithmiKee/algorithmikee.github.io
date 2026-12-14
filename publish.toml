@@ -21,6 +21,10 @@ source = "Machine_Learning/kl-divergence.md"
 description = "Forward and reverse KL divergence, including their links to maximum likelihood, mode seeking, support seeking, and the ELBO."
 
 [[post]]
+source = "Signal_Processing/least-squares.md"
+description = "How the orthogonality principle connects ordinary least squares, LMMSE estimation, and truncated Fourier series."
+
+[[post]]
 source = "Signal_Processing/fourier-series.md"
 description = "Complex and trigonometric Fourier series, coefficient properties, orthogonal projection, and frequency and phase shifting."
 
