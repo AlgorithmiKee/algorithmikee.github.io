@@ -1,6 +1,7 @@
 // Typeset Pandoc math after Quarto has built the listings and search index.
 const fs = require("node:fs");
 const path = require("node:path");
+const {pathToFileURL} = require("node:url");
 const {parse} = require("parse5");
 const mathjax = require("mathjax");
 
@@ -72,7 +73,10 @@ async function renderPage(file, mj) {
 
 async function main() {
   const mj = await mathjax.init({
-    loader: {load: ["input/tex", "output/chtml", "[tex]/mathtools", "a11y/assistive-mml"]},
+    loader: {
+      load: ["input/tex", "output/chtml", "[tex]/mathtools", "a11y/assistive-mml"],
+      require: file => import(path.isAbsolute(file) ? pathToFileURL(file).href : file)
+    },
     tex: {
       ...tex,
       packages: {...tex.packages, "[-]": ["noundefined", "noerrors"]},

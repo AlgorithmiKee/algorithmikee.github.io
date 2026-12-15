@@ -10,9 +10,39 @@ Use relative Markdown links between notes, such as `[decision theory](bayes-deci
 
 ## Build and preview
 
-Install [Quarto](https://quarto.org/docs/get-started/), Python 3.11 or later and Node.js 22 with npm. Run `npm ci --ignore-scripts` in the repository once and again when the lockfile changes. Codespaces and GitHub Actions run this step automatically. To preview embedded PDF figures inline, install Ghostscript and put `gs` or `gswin64c` on your PATH. Without it, the local preview links to the original PDFs.
+### Prerequisites
 
-To keep npm dependencies inside the `github-pages` Conda environment on macOS or Linux, use the following setup in place of the repository-local npm install.
+Install [Quarto](https://quarto.org/docs/get-started/), Python 3.11 or later, and Node.js 22 with npm. On Windows, install Node.js 22 from PowerShell:
+
+```powershell
+winget install --id OpenJS.NodeJS.22 --exact
+```
+
+Close and reopen PowerShell after installation, then verify the executables:
+
+```powershell
+node --version
+npm --version
+```
+
+If this is an integrated terminal in VS Code and it still cannot find Node.js, fully close and reopen VS Code; existing integrated terminals inherit the environment captured when VS Code started. To refresh only the current terminal, run:
+
+```powershell
+$env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" +
+    [Environment]::GetEnvironmentVariable("Path", "User")
+```
+
+From the repository root, install the Node.js dependencies:
+
+```text
+npm ci --ignore-scripts
+```
+
+Run that command again whenever `package-lock.json` changes. Codespaces and GitHub Actions install these dependencies automatically. To preview embedded PDF figures inline, optionally install Ghostscript and put `gs` or `gswin64c` on `PATH`. Without it, the local preview links to the original PDFs.
+
+### Conda setup on macOS or Linux
+
+To keep npm dependencies inside the `github-pages` Conda environment, use the following setup in place of the repository-local npm install:
 
 ```bash
 conda activate github-pages

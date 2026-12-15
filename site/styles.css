@@ -395,8 +395,7 @@ main figure img, main p > img:only-child {
   display: block;
   margin-inline: auto;
 }
-/* Keep wide formulas inside indented paragraphs on narrow screens. */
-main blockquote p:has(> .math.inline) { overflow-x: auto; }
+/* Keep scrolling local to wide equations so quoted text can grow naturally. */
 main .math.display { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 /* TeX macro declarations produce an empty display with no visual content. */
 main .math.display:has(mjx-math:empty) { display: none; }
