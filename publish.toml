@@ -1,4 +1,9 @@
 # Paths are relative to the notes checkout. Order determines the homepage order.
+
+[[post]]
+source = "Signal_Processing/hough-transform.md"
+description = "How points vote for lines in Hough space, with illustrated examples and a step-by-step guide to the discrete accumulator."
+
 [[post]]
 source = "Machine_Learning/pca.md"
 anchors = { trace-of-covariance-matrix = "covariance-matrix" }

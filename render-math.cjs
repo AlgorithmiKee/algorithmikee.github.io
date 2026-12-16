@@ -75,7 +75,8 @@ async function main() {
   const mj = await mathjax.init({
     loader: {
       load: ["input/tex", "output/chtml", "[tex]/mathtools", "a11y/assistive-mml"],
-      require: file => import(path.isAbsolute(file) ? pathToFileURL(file).href : file)
+      // Resolve through CommonJS so imports also find packages on Conda's NODE_PATH.
+      require: file => import(pathToFileURL(require.resolve(file)).href)
     },
     tex: {
       ...tex,

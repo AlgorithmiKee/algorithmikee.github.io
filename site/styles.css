@@ -6,6 +6,7 @@
   --paper: #f9fafb;
   --code-background: #eff2f6;
   --quote-background: #f5f7fa;
+  --content-radius: 6px;
   --title-block-padding-top: clamp(1.6rem, 5vw, 4rem);
   /* Keep the page grid consistent even when a note specifies a print font size. */
   --bs-root-font-size: 17px;
@@ -390,7 +391,7 @@ div.quarto-post .listing-category {
   text-decoration: none;
 }
 .quarto-post a:hover .listing-title, .quarto-post .listing-title a:hover { color: var(--accent); }
-main img { max-width: 100%; height: auto; }
+main img { max-width: 100%; height: auto; border-radius: var(--content-radius); }
 main figure img, main p > img:only-child {
   display: block;
   margin-inline: auto;
@@ -413,7 +414,7 @@ code.sourceCode span:is(.kw, .cf, .dt) { font-weight: 600; }
 .code-copy-button:hover > .bi::before { content: "\f290"; background-image: none; }
 .code-copy-button-checked > .bi::before,
 .code-copy-button-checked:hover > .bi::before { content: "\f272"; background-image: none; }
-blockquote.blockquote { border: 1px solid var(--rule); border-radius: 6px; color: var(--ink); background-color: var(--quote-background); padding: 1rem 1.25rem; }
+blockquote.blockquote { border: 1px solid var(--rule); border-radius: var(--content-radius); color: var(--ink); background-color: var(--quote-background); padding: 1rem 1.25rem; }
 .panel-caption, .figure-caption, .subfigure-caption, .table-caption, figcaption, caption { color: var(--muted); }
 #quarto-margin-sidebar:has(> #TOC, > .quarto-listing-category):has(~ main h1.title) {
   /* Match Quarto's 1rem main top margin and -1px title-block margin. */

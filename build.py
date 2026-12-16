@@ -251,6 +251,8 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     notes = args.notes.resolve()
+    if not notes.is_dir():
+        parser.error(f"--notes directory does not exist or is not a directory: {notes}")
     quarto = find_quarto()
     node = find_node()
     try:
